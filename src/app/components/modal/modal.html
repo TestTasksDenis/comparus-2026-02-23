@@ -1,0 +1,68 @@
+<div
+  class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+  tabindex="-1"
+  (click)="onOverlayClick($event)"
+  (keydown.escape)="closed.emit()"
+>
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+    class="bg-gray-800 border border-gray-700 rounded-2xl shadow-2xl p-8 max-w-sm w-full text-center"
+  >
+    <div
+      id="modal-title"
+      class="text-5xl font-black mb-1 tracking-tight"
+      [class]="winner() === 'player' ? 'text-green-400' : 'text-red-400'"
+    >
+      {{ winner() === 'player' ? 'You Win!' : 'You Lose!' }}
+    </div>
+    <p class="text-gray-500 mb-6 text-sm">
+      {{ winner() === 'player' ? 'Excellent reflexes!' : 'The computer was faster.' }}
+    </p>
+
+    <div
+      class="flex items-center justify-center gap-6 mb-8 bg-gray-900/50 rounded-xl p-4"
+    >
+      <div class="text-center">
+        <p class="text-xs text-gray-500 uppercase tracking-widest mb-1">You</p>
+        <p
+          class="text-5xl font-black tabular-nums"
+          [class]="winner() === 'player' ? 'text-green-400' : 'text-gray-400'"
+        >
+          {{ playerScore() }}
+        </p>
+      </div>
+      <div class="text-gray-600 text-xl" aria-hidden="true">—</div>
+      <div class="text-center">
+        <p class="text-xs text-gray-500 uppercase tracking-widest mb-1">Computer</p>
+        <p
+          class="text-5xl font-black tabular-nums"
+          [class]="winner() === 'computer' ? 'text-red-400' : 'text-gray-400'"
+        >
+          {{ computerScore() }}
+        </p>
+      </div>
+    </div>
+
+    <div class="flex gap-3">
+      <button
+        #playAgainBtn
+        (click)="playAgain.emit()"
+        class="flex-1 py-3 bg-blue-600 text-white font-semibold rounded-xl
+                   hover:bg-blue-500 active:bg-blue-700 transition-colors
+                   focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-800"
+      >
+        Play Again
+      </button>
+      <button
+        (click)="closed.emit()"
+        class="flex-1 py-3 bg-gray-700 text-gray-300 font-semibold rounded-xl
+                   hover:bg-gray-600 active:bg-gray-900 transition-colors
+                   focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 focus:ring-offset-gray-800"
+      >
+        Close
+      </button>
+    </div>
+  </div>
+</div>

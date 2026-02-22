@@ -1,0 +1,96 @@
+<div class="min-h-screen bg-gray-900 flex flex-col items-center justify-center p-4 sm:p-6">
+  <div class="w-full max-w-lg">
+    <h1 class="text-3xl font-bold text-white text-center mb-6 tracking-tight">Reaction Grid</h1>
+    <div class="bg-gray-800 rounded-2xl p-5 mb-4 flex flex-wrap items-end gap-4 justify-center">
+      <div class="flex flex-col gap-1">
+        <label for="time-limit" class="text-sm font-medium text-gray-400">Time limit (ms)</label>
+        <input id="time-limit"
+               type="number"
+               [formControl]="timeLimitControl"
+               min="100"
+               max="10000"
+               step="100"
+               class="w-36 px-4 py-2.5 rounded-xl bg-gray-700 text-white border border-gray-600
+                 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
+                 disabled:opacity-50 disabled:cursor-not-allowed"
+        />
+        @if (timeLimitControl.invalid && timeLimitControl.touched) {
+          <p class="text-red-400 text-xs" role="alert">Value must be 100 – 10 000 ms</p>
+        }
+      </div>
+      <button
+        (click)="startGame()"
+        [disabled]="gameStatus() === 'playing' || timeLimitControl.invalid"
+        class="cursor-pointer px-8 py-2.5 bg-blue-600 text-white font-semibold rounded-xl
+               hover:bg-blue-500 active:bg-blue-700 transition-colors
+               focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-800
+               disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        {{ gameStatus() === 'playing' ? 'In progress…' : 'Start' }}
+      </button>
+    </div>
+    <div class="bg-gray-800 rounded-2xl p-4 mb-4">
+      <div class="flex items-center justify-around">
+        <div class="text-center min-w-24">
+          <p class="text-gray-400 text-xs uppercase tracking-widest mb-1">You</p>
+          <p class="text-5xl font-black text-blue-400 tabular-nums" aria-label="Player score: {{ playerScore() }}">
+            {{ playerScore() }}
+          </p>
+        </div>
+        <p class="text-gray-600 text-2xl font-light select-none" aria-hidden="true">vs</p>
+        <div class="text-center min-w-24">
+          <p class="text-gray-400 text-xs uppercase tracking-widest mb-1">Computer</p>
+          <p class="text-5xl font-black text-gray-400 tabular-nums" aria-label="Computer score: {{ computerScore() }}">
+            {{ computerScore() }}
+          </p>
+        </div>
+      </div>
+      <div
+        class="relative mt-4 h-2.5 rounded-full bg-gray-700 overflow-hidden"
+        role="progressbar"
+        [attr.aria-valuenow]="playerScore()"
+        [attr.aria-valuemax]="winScore"
+        aria-label="Score progress"
+      >
+        <div
+          class="absolute left-0 top-0 h-full bg-blue-500 rounded-l-full transition-all duration-300 ease-out"
+          [style.width.%]="playerScore() / winScore * 100"
+        ></div>
+        <div
+          class="absolute right-0 top-0 h-full bg-red-500 rounded-r-full transition-all duration-300 ease-out"
+          [style.width.%]="computerScore() / winScore * 100"
+        ></div>
+      </div>
+    </div>
+    <div
+      class="grid grid-cols-10 gap-1.5"
+      aria-label="Game grid — click the highlighted yellow cell to score"
+    >
+      @for (row of rows(); track $index; let rowIndex = $index) {
+        @for (cell of row; track cell.id; let colIndex = $index) {
+          <button
+            [class]="getCellClasses(cell)"
+            [attr.aria-label]="getCellAriaLabel(cell, rowIndex, colIndex)"
+            [attr.aria-disabled]="cell.state !== 'yellow' || gameStatus() !== 'playing'"
+            (click)="onCellClick(cell)"
+          ></button>
+        }
+      }
+    </div>
+    @if (gameStatus() === 'idle') {
+      <p class="text-center text-gray-500 mt-5 text-sm">
+        Set the time limit and press <strong class="text-gray-400">Start</strong>. Click the yellow cell before time runs out!
+      </p>
+    }
+  </div>
+</div>
+
+@if (gameStatus() === 'finished' && winner()) {
+  <app-modal
+    [winner]="winner()!"
+    [playerScore]="playerScore()"
+    [computerScore]="computerScore()"
+    (playAgain)="startGame()"
+    (closed)="closeModal()"
+  />
+}

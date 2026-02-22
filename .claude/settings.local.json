@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(tail:*)",
+      "Bash(cd \"E:\\\\Work\\\\comparus-test\" && npx eslint src --format compact 2>&1)",
+      "Bash(cd \"E:\\\\Work\\\\comparus-test\" && npx eslint src 2>&1)",
+      "Bash(cd \"E:\\\\Work\\\\comparus-test\" && cat angular.json | python -c \"import json,sys; cfg=json.load\\(sys.stdin\\); print\\(json.dumps\\(cfg.get\\('projects',{}\\).get\\('comparus-test',{}\\).get\\('architect',{}\\).get\\('test',{}\\), indent=2\\)\\)\" 2>&1)",
+      "Bash(cd \"E:\\\\Work\\\\comparus-test\" && npx ng test --no-watch 2>&1)",
+      "Bash(cd \"E:\\\\Work\\\\comparus-test\" && npx eslint src/app/components/game/game.spec.ts src/app/components/modal/modal.spec.ts 2>&1)"
+    ]
+  }
+}
